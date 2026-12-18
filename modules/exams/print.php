@@ -138,7 +138,7 @@ foreach ($byType as $type=>$qs):
   <div class="q-row">
     <span class="q-num"><?=$qNum?>.</span>
     <span class="q-text"><?=nl2br(sanitize($q['question']))?></span>
-    <span class="q-pts">(<?=$q['points']?> pt<?=$q['points']!=1?'s':''>)</span>
+    <span class="q-pts">(<?=$q['points']?> pt<?=$q['points']!=1?'s':''?>)</span>
   </div>
 
   <?php if ($type==='mcq'): ?>
@@ -174,7 +174,7 @@ foreach ($byType as $type=>$qs):
   <?php if ($showKey && ($q['correct_answer'] || $q['explanation'])): ?>
   <div class="key-box">
     <strong>Answer:</strong>
-    <?=sanitize($q['correct_answer'])??>
+    <?=sanitize($q['correct_answer'])?>
     <?=$q['explanation']?' &mdash; '.$q['explanation']:''?>
   </div>
   <?php endif; ?>

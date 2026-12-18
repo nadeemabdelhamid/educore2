@@ -1,11 +1,6 @@
-# Block direct access to PHP files
 <FilesMatch "\.(php|phtml|php3|php4|php5|php6|php7|php8|phar)$">
     Deny from all
 </FilesMatch>
-
-# Disable PHP engine in this folder
 Options -ExecCGI
 php_flag engine off
-
-# Force everything as plain download
 AddType application/octet-stream .php .phtml .phar

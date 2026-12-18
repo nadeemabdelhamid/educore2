@@ -70,7 +70,7 @@ $histStmt->execute([$stId, $cid, $from, $to]);
 $history = $histStmt->fetchAll();
 
 // ── Groups filter list ─────────────────────────────────────
-$gStmt = $pdo->prepare("SELECT DISTINCT g.id, g.name FROM groups g JOIN group_students gs ON gs.group_id=g.id WHERE gs.student_id=? AND gs.status='active' AND g.center_id=? ORDER BY g.name");
+$gStmt = $pdo->prepare("SELECT DISTINCT g.id, g.name FROM `groups` g JOIN group_students gs ON gs.group_id=g.id WHERE gs.student_id=? AND gs.status='active' AND g.center_id=? ORDER BY g.name");
 $gStmt->execute([$stId, $cid]);
 $myGroups = $gStmt->fetchAll();
 

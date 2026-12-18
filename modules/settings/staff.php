@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $staffName = $staffRow['name'];
             $staffRole = $staffRow['role'];
-            // Unassign from groups (teacher_id → NULL via FK SET NULL, or explicit)
+            // Unassign from `groups` (teacher_id → NULL via FK SET NULL, or explicit)
             $pdo->prepare("UPDATE `groups` SET teacher_id=NULL WHERE teacher_id=? AND center_id=".(int)$cid)->execute([$uid_del]);
             // Remove teacher-student assignments
             $pdo->prepare("DELETE FROM student_teachers WHERE teacher_id=? AND center_id=".(int)$cid)->execute([$uid_del]);

@@ -502,7 +502,7 @@ $centersQuery = "SELECT c.id, c.name, c.email, c.phone, c.status, c.created_at,
     u.id    AS owner_id, u.name AS owner_name, u.email AS owner_email,
     (SELECT COUNT(*) FROM users WHERE center_id=c.id AND role='student') AS student_count,
     (SELECT COUNT(*) FROM users WHERE center_id=c.id AND role='teacher') AS teacher_count,
-    (SELECT COUNT(*) FROM groups WHERE center_id=c.id) AS group_count
+    (SELECT COUNT(*) FROM `groups` WHERE center_id=c.id) AS group_count
   FROM centers c
   LEFT JOIN (
     SELECT center_id, MAX(id) AS max_id
@@ -539,7 +539,7 @@ if ($view === 'center_detail' && isset($_GET['id'])) {
     if ($centerDetail) {
         $centerDetail['students']    = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE center_id=$cid_d AND role='student'")->fetchColumn();
         $centerDetail['teachers']    = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE center_id=$cid_d AND role='teacher'")->fetchColumn();
-        $centerDetail['groups']      = (int)$pdo->query("SELECT COUNT(*) FROM groups WHERE center_id=$cid_d")->fetchColumn();
+        $centerDetail['groups']      = (int)$pdo->query("SELECT COUNT(*) FROM `groups` WHERE center_id=$cid_d")->fetchColumn();
         $centerDetail['staff']       = $pdo->query("SELECT id,name,email,role,is_active,last_login FROM users WHERE center_id=$cid_d AND role != 'student' ORDER BY role")->fetchAll();
         try {
             $centerDetail['sub_history'] = $pdo->query("SELECT sh.*, p.name AS plan_name, u.name AS changed_by_name FROM subscription_history sh LEFT JOIN plans p ON p.id=sh.to_plan LEFT JOIN users u ON u.id=sh.changed_by WHERE sh.center_id=$cid_d ORDER BY sh.created_at DESC LIMIT 10")->fetchAll();
