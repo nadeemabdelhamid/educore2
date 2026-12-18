@@ -1,0 +1,2705 @@
+/* ============================================================
+   EDUCORE — Mobile UI Enhancement Layer
+   Drop this AFTER app.css in layout.php:
+   <link rel="stylesheet" href="/educore/assets/css/mobile.css">
+   
+   Covers: ≤ 768px (phones) with tweaks at 480px and 380px
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+
+/* ══════════════════════════════════════════════════════════
+   0. MOBILE-ONLY CUSTOM PROPERTIES
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :root {
+    --mob-radius:      18px;
+    --mob-radius-sm:   12px;
+    --mob-radius-xs:   8px;
+    --mob-spacing:     16px;
+    --mob-card-pad:    18px;
+    --mob-header-h:    60px;
+    --mob-nav-h:       72px;
+    --mob-font-display: 'Outfit', var(--font-display);
+    --mob-shadow-float: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    --mob-shadow-card:  0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    --mob-accent-rgb:  37, 99, 235;
+    --mob-glow:        0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  html.dark {
+    --mob-shadow-float: 0 8px 40px rgba(0,0,0,0.5), 0 2px 10px rgba(0,0,0,0.3);
+    --mob-shadow-card:  0 2px 16px rgba(0,0,0,0.4);
+    --mob-accent-rgb:  59, 130, 246;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   1. GLOBAL MOBILE RESETS & TYPOGRAPHY
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* All display text uses Outfit on mobile for a modern feel */
+  h1, h2, h3, .page-title, .card-title, .stat-value,
+  .brand-text, .topbar-title {
+    font-family: var(--mob-font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Smooth momentum scrolling for containers */
+  .sidebar-nav, .notif-panel-body, .modal,
+  .table-wrap, [class*="overflow"] {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Remove tap highlight on interactive elements */
+  a, button, [role="button"], input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   2. TOPBAR — Refined mobile header
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .topbar {
+    height: var(--mob-header-h);
+    padding: 0 var(--mob-spacing);
+    gap: 10px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 0 var(--border), 0 2px 12px rgba(0,0,0,0.04);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    /* Remove backdrop blur on mobile for performance */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  html.dark .topbar {
+    background: var(--bg-surface) !important;
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  /* Hamburger button — bigger touch target */
+  .topbar-menu-btn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: var(--mob-radius-xs) !important;
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border) !important;
+    flex-shrink: 0;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .topbar-menu-btn:active { transform: scale(0.92); }
+
+  /* Page title — bolder on mobile */
+  .topbar-title {
+    font-family: var(--mob-font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Breadcrumb on mobile — show only current */
+  .breadcrumb { max-width: 200px; }
+  .breadcrumb a:not(:last-of-type) { display: none; }
+  .breadcrumb .sep:not(:last-of-type) { display: none; }
+
+  /* Action buttons — pill shape */
+  .topbar-btn, .dark-toggle {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border) !important;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .topbar-btn:active, .dark-toggle:active { transform: scale(0.88); }
+
+  /* User avatar chip — icon only */
+  .topbar-user-chip {
+    padding: 0 !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    justify-content: center;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border) !important;
+    overflow: hidden;
+  }
+  .topbar-user-chip > svg:last-child,
+  .topbar-user-name { display: none !important; }
+  .topbar-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* Notification badge — slightly larger */
+  .topbar-notif-badge {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.58rem;
+    border-width: 2px;
+  }
+
+  /* Dropdowns become full-width bottom panels */
+  .notif-panel,
+  .topbar-user-menu {
+    position: fixed !important;
+    top: auto !important;
+    bottom: calc(var(--mob-nav-h) + 8px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-height: 70vh !important;
+    overflow-y: auto !important;
+    border-radius: var(--mob-radius) !important;
+    box-shadow: var(--mob-shadow-float) !important;
+    z-index: 500 !important;
+    animation: mobileSheetUp 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes mobileSheetUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Notification panel enhanced */
+  .notif-panel-head {
+    border-radius: var(--mob-radius) var(--mob-radius) 0 0;
+    padding: 16px 18px;
+  }
+  .notif-item { padding: 14px 18px; }
+  .notif-item-title { font-size: 0.88rem; }
+  .notif-item-body  { font-size: 0.8rem; white-space: normal; }
+  .notif-panel-foot { border-radius: 0 0 var(--mob-radius) var(--mob-radius); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   3. SIDEBAR — Smooth off-canvas drawer
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar {
+    width: min(300px, 88vw) !important;
+    border-right: none !important;
+    border-radius: 0 var(--mob-radius) var(--mob-radius) 0;
+    box-shadow: var(--mob-shadow-float) !important;
+  }
+
+  .sidebar-brand {
+    padding: 0 20px;
+    height: var(--mob-header-h);
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .brand-text { font-size: 1.3rem; }
+
+  /* Nav items — bigger touch targets */
+  .nav-item {
+    padding: 13px 14px !important;
+    border-radius: var(--mob-radius-sm) !important;
+    margin-bottom: 3px !important;
+    font-size: 0.92rem !important;
+    min-height: 48px;
+  }
+  .nav-item:active { transform: scale(0.97); }
+  .nav-icon { width: 20px !important; height: 20px !important; }
+  .nav-icon svg { width: 18px !important; height: 18px !important; }
+
+  .nav-section-label {
+    font-size: 0.68rem;
+    padding: 0 8px;
+    margin-bottom: 6px;
+    margin-top: 4px;
+  }
+  .nav-section { margin-bottom: 16px; }
+
+  /* User card in sidebar footer */
+  .user-card { padding: 14px; border-radius: var(--mob-radius-sm); }
+  .user-avatar { width: 40px !important; height: 40px !important; border-radius: 10px !important; font-size: 0.88rem !important; }
+  .user-name { font-size: 0.88rem !important; }
+
+  /* Overlay — stronger blur */
+  .sidebar-overlay {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    background: rgba(0,0,0,0.5) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   4. BOTTOM NAVIGATION — App-like tab bar
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #mobileBottomNav {
+    height: var(--mob-nav-h);
+    background: var(--bg-surface) !important;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -1px 0 var(--border), 0 -4px 24px rgba(0,0,0,0.06) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    /* Pill indicator track */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 250;
+    display: flex !important;
+    align-items: stretch;
+  }
+
+  html.dark #mobileBottomNav {
+    background: var(--bg-surface) !important;
+    box-shadow: 0 -1px 0 var(--border) !important;
+  }
+
+  .mbn-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    min-height: 56px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border: none;
+    background: none;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s;
+    /* Remove indicator line from top */
+  }
+  /* Remove old top-line active indicator */
+  .mbn-active::after { display: none !important; }
+
+  /* Icon pill background on active */
+  .mbn-item .mbn-icon-wrap {
+    width: 44px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s;
+    margin-bottom: 1px;
+  }
+
+  .mbn-active .mbn-icon-wrap {
+    background: rgba(var(--mob-accent-rgb), 0.12);
+  }
+
+  .mbn-item svg {
+    width: 22px !important;
+    height: 22px !important;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), stroke 0.15s;
+  }
+
+  .mbn-active {
+    color: var(--accent) !important;
+  }
+
+  .mbn-active svg {
+    stroke: var(--accent);
+    transform: scale(1.08) !important;
+  }
+
+  .mbn-item:active svg {
+    transform: scale(0.82) !important;
+  }
+}
+
+/* Inject .mbn-icon-wrap into existing items via JS (see mobile-init.js section at bottom) */
+
+/* ══════════════════════════════════════════════════════════
+   5. PAGE CONTENT & LAYOUT
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0 !important;
+    padding-bottom: 0;
+  }
+
+  .page-content {
+    padding: 14px var(--mob-spacing) !important;
+    padding-bottom: calc(var(--mob-nav-h) + env(safe-area-inset-bottom, 0px) + 16px) !important;
+  }
+
+  /* Page header — stacked layout */
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+  }
+
+  .page-title {
+    font-family: var(--mob-font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .page-subtitle {
+    font-size: 0.82rem;
+    margin-top: 4px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Action buttons in page header — full width */
+  .page-header > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .page-header .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 46px;
+    font-size: 0.88rem;
+    border-radius: var(--mob-radius-sm);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   6. STAT CARDS — 2-column grid, taller and richer
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    padding: var(--mob-card-pad) !important;
+    border-radius: var(--mob-radius) !important;
+    border: 1px solid var(--border);
+    box-shadow: var(--mob-shadow-card);
+    /* Remove left stripe — use gradient instead */
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Gradient glow in top-right corner */
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--stat-color, var(--accent));
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  .stat-card::before {
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .stat-icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: var(--mob-radius-xs) !important;
+    font-size: 1.1rem !important;
+    margin-bottom: 12px !important;
+  }
+
+  .stat-value {
+    font-family: var(--mob-font-display) !important;
+    font-size: 1.7rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+  }
+
+  .stat-label {
+    font-size: 0.72rem !important;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+
+  .stat-change {
+    font-size: 0.66rem;
+    margin-top: 6px;
+    padding: 2px 7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .stats-grid { grid-template-columns: 1fr !important; }
+  .stat-value { font-size: 1.55rem !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   7. CARDS — Clean, elevated, rounded
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .card {
+    border-radius: var(--mob-radius) !important;
+    border: 1px solid var(--border);
+    box-shadow: var(--mob-shadow-card);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px var(--mob-card-pad) !important;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-family: var(--mob-font-display) !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+  }
+
+  .card-body {
+    padding: var(--mob-card-pad) !important;
+  }
+  .card-body.no-padding { padding: 0 !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   8. DATA TABLES → Mobile Card Mode
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Horizontal scroll fallback — smoother */
+  .card-body:has(.data-table),
+  .card-body:has(table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 !important;
+    /* Fade-out edge indicator */
+    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+    mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  }
+
+  .data-table {
+    min-width: 480px;
+    font-size: 0.84rem;
+  }
+  .data-table th {
+    font-size: 0.66rem;
+    padding: 10px 14px;
+    white-space: nowrap;
+  }
+  .data-table td { padding: 11px 14px; }
+
+  /* Card mode — beautiful stacked cards */
+  .data-table.mobile-cards {
+    display: block;
+    min-width: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .data-table.mobile-cards thead { display: none; }
+  .data-table.mobile-cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .data-table.mobile-cards tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 16px var(--mob-card-pad);
+    border-radius: var(--mob-radius-sm) !important;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    box-shadow: var(--mob-shadow-card);
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    position: relative;
+  }
+  .data-table.mobile-cards tr:active {
+    transform: scale(0.99);
+    border-color: var(--accent);
+    box-shadow: var(--mob-glow), var(--mob-shadow-card);
+  }
+
+  .data-table.mobile-cards td { border: none; padding: 0; }
+  .data-table.mobile-cards td:empty { display: none; }
+
+  .data-table.mobile-cards td.mc-primary {
+    flex: 1 1 100%;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: var(--mob-font-display);
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .data-table.mobile-cards td.mc-info {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .data-table.mobile-cards td.mc-muted {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .data-table.mobile-cards td.mc-actions {
+    flex: 1 1 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 12px !important;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Labeled values */
+  .data-table.mobile-cards td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-right: 5px;
+    flex-shrink: 0;
+  }
+  .data-table.mobile-cards td.mc-primary[data-label]::before,
+  .data-table.mobile-cards td.mc-actions[data-label]::before { display: none; }
+
+  .card-body:has(.data-table.mobile-cards) {
+    overflow: visible;
+    padding: 0 !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   9. MOBILE LIST ITEMS
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+  .mobile-list + .table-wrap { display: none; }
+
+  .mobile-list-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 16px var(--mob-card-pad);
+    border-radius: var(--mob-radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    box-shadow: var(--mob-shadow-card);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-list-item:active {
+    transform: scale(0.98);
+    border-color: var(--accent);
+    box-shadow: var(--mob-glow), var(--mob-shadow-card);
+  }
+
+  .ml-header { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; }
+  .ml-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-family: var(--mob-font-display);
+    color: var(--text-primary);
+    flex: 1;
+  }
+  .ml-row {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 6px;
+  }
+  .ml-field { font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+  .ml-field-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+  }
+  .ml-actions {
+    flex: 1 1 100%;
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   10. BUTTONS — Mobile-friendly sizing
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .btn {
+    min-height: 44px;
+    border-radius: var(--mob-radius-xs);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+  }
+  .btn-lg {
+    min-height: 52px;
+    padding: 14px 28px;
+    font-size: 0.95rem;
+    border-radius: var(--mob-radius-sm);
+  }
+  .btn-icon {
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--mob-radius-xs);
+  }
+
+  .btn-primary {
+    box-shadow: 0 2px 8px rgba(var(--mob-accent-rgb), 0.2);
+  }
+  .btn-primary:active {
+    box-shadow: 0 1px 4px rgba(var(--mob-accent-rgb), 0.15);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   11. FORMS — Touch-optimized inputs
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .form-group { margin-bottom: 18px; }
+
+  .form-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .form-control {
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: var(--mob-radius-xs);
+    font-size: 16px !important; /* prevents zoom on iOS */
+    border-width: 1.5px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-control:focus {
+    border-color: var(--accent);
+    box-shadow: var(--mob-glow);
+  }
+
+  textarea.form-control { min-height: 110px; }
+  select.form-control { min-height: 48px; }
+
+  .form-hint  { font-size: 0.76rem; margin-top: 6px; }
+  .form-error { font-size: 0.76rem; margin-top: 6px; }
+
+  /* Form rows — always single column on mobile */
+  .form-row.cols-2,
+  .form-row.cols-3 { grid-template-columns: 1fr !important; gap: 0 !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   12. MODAL → Bottom Sheet
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .modal-backdrop {
+    padding: 0 !important;
+    align-items: flex-end;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .modal {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: var(--mob-radius) var(--mob-radius) 0 0 !important;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transform: translateY(40px);
+    box-shadow: 0 -8px 40px rgba(0,0,0,0.2) !important;
+  }
+  .modal-backdrop.open .modal { transform: translateY(0); }
+
+  /* Drag handle indicator */
+  .modal-header {
+    padding-top: 28px !important;
+    position: relative;
+  }
+  .modal-header::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 4px;
+    background: var(--border-light);
+    border-radius: 999px;
+  }
+
+  .modal-title { font-family: var(--mob-font-display); font-size: 1.1rem; font-weight: 700; }
+  .modal-body  { padding: 0 20px 20px; }
+  .modal-footer {
+    padding: 14px 20px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  .modal-footer .btn {
+    width: 100% !important;
+    justify-content: center;
+    min-height: 50px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   13. BADGES — Slightly larger on mobile
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .badge {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   14. FILTER BAR — Stack vertically
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-bar .search-bar {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: -1;
+  }
+  .filter-bar .search-bar input,
+  .filter-bar .search-bar .form-control { width: 100%; }
+  .filter-bar .form-control { flex: 1 1 calc(50% - 4px); min-width: 120px; }
+  .filter-bar .btn { flex: 1 1 calc(50% - 4px); min-height: 44px; }
+  .filter-bar input[type="date"] { flex: 1 1 calc(50% - 4px); }
+  .filter-bar .filter-count {
+    flex: 1 1 100%;
+    text-align: center;
+    padding-top: 2px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   15. SETTINGS SUBNAV — Scrollable tabs
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Tab navigation — scrollable row */
+  .settings-tabs,
+  div[style*="display:flex;gap:4px;margin-bottom"],
+  div[style*="display:flex; gap:4px; margin-bottom"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-wrap: nowrap !important;
+    padding-bottom: 0;
+    -webkit-mask-image: linear-gradient(to right, black 80%, transparent 100%);
+    mask-image: linear-gradient(to right, black 80%, transparent 100%);
+  }
+  .settings-tabs::-webkit-scrollbar,
+  div[style*="display:flex;gap:4px;margin-bottom"]::-webkit-scrollbar { display: none; }
+  .settings-tabs a,
+  div[style*="display:flex;gap:4px;margin-bottom"] a {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    min-height: 40px;
+    display: flex !important;
+    align-items: center;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   16. PAGINATION — Bigger tap targets
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .pagination {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px var(--mob-spacing);
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+  .page-btn {
+    min-width: 40px;
+    height: 40px;
+    border-radius: var(--mob-radius-xs) !important;
+    font-size: 0.84rem;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   17. TOASTS — Move above bottom nav
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #ec-toast-container {
+    bottom: calc(var(--mob-nav-h) + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    align-items: stretch;
+  }
+
+  .ec-toast {
+    border-radius: var(--mob-radius-sm) !important;
+    padding: 14px 16px !important;
+    box-shadow: var(--mob-shadow-float) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   18. CONFIRM DIALOG — Bottom sheet on mobile
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  #ec-confirm-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  #ec-confirm-box {
+    border-radius: 22px 22px 0 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   19. AUTH PAGES — Full-screen mobile
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .auth-wrapper {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    min-height: 100dvh;
+  }
+  .auth-panel { display: none !important; }
+  .auth-form-panel {
+    padding: 40px var(--mob-spacing) !important;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media (max-width: 480px) {
+  .auth-form-panel { padding: 32px var(--mob-spacing) !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   20. EXAM / STUDENT PAGES — Special mobile optimizations
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Exam take page — question card larger */
+  .exam-question-card,
+  div[style*="border-radius:12px"][style*="border:1px solid var(--border)"] {
+    border-radius: var(--mob-radius) !important;
+    padding: var(--mob-card-pad) !important;
+  }
+
+  /* MCQ options — bigger tap area */
+  .mcq-option,
+  label[style*="display:flex"][style*="border:1px solid"] {
+    min-height: 52px !important;
+    border-radius: var(--mob-radius-xs) !important;
+    padding: 12px 16px !important;
+    font-size: 0.9rem !important;
+  }
+
+  /* Video player controls */
+  video { border-radius: var(--mob-radius-sm); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   21. UTILITY — Mobile-specific helpers
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Hide on mobile */
+  .hide-mobile { display: none !important; }
+  /* Show only on mobile */
+  .show-mobile { display: block !important; }
+  .show-mobile-flex { display: flex !important; }
+  /* Full width helper */
+  .mob-full { width: 100% !important; }
+  /* No shadow on mobile (for performance) */
+  .mob-no-shadow { box-shadow: none !important; }
+  /* Reduce padding in tight spaces */
+  .mob-compact { padding: 10px 12px !important; }
+  /* Increase tap target */
+  .mob-tap-target { min-height: 44px !important; min-width: 44px !important; }
+
+  /* Grid overrides */
+  .mob-grid-1 { grid-template-columns: 1fr !important; }
+  .mob-grid-2 { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* Plan badge — hidden on mobile topbar, but keep in sidebar */
+  .topbar .plan-badge { display: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   22. DASHBOARD WIDGETS — Enhanced mobile layout
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Dashboard grid — single column */
+  .dashboard-grid,
+  div[style*="grid-template-columns: 2fr 1fr"],
+  div[style*="grid-template-columns:2fr 1fr"],
+  div[style*="grid-template-columns: 1fr 340px"],
+  div[style*="grid-template-columns:1fr 340px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Attendance quick-submit — bigger */
+  .attendance-student-row,
+  div[style*="border-radius:10px"][style*="display:flex"][style*="align-items:center"] {
+    border-radius: var(--mob-radius-sm) !important;
+    padding: 14px var(--mob-card-pad) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   23. SCROLLBAR SUPPRESSION ON MOBILE
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   24. FOCUS STATES — Keyboard navigation (a11y)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--mob-radius-xs);
+  }
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible) { outline: none; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   25. SAFE AREA INSETS (iPhone notch / home indicator)
+   ══════════════════════════════════════════════════════════ */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  @media (max-width: 768px) {
+    #mobileBottomNav {
+      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom));
+    }
+    .page-content {
+      padding-bottom: calc(var(--mob-nav-h) + env(safe-area-inset-bottom) + 16px) !important;
+    }
+    .topbar {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   26. PULL-TO-REFRESH VISUAL HINT (CSS only)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .main-content::before {
+    content: '';
+    display: block;
+    height: 0;
+    transition: height 0.2s;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   27. DARK MODE MOBILE REFINEMENTS
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html.dark .topbar {
+    background: var(--bg-surface) !important;
+    border-bottom-color: var(--border);
+  }
+  html.dark #mobileBottomNav {
+    background: var(--bg-surface) !important;
+    border-top-color: var(--border);
+  }
+  html.dark .topbar-menu-btn,
+  html.dark .topbar-btn,
+  html.dark .dark-toggle {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border) !important;
+  }
+  html.dark .topbar-user-chip {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border) !important;
+  }
+  html.dark .stat-card,
+  html.dark .mobile-list-item,
+  html.dark .data-table.mobile-cards tr {
+    background: var(--bg-card);
+    border-color: var(--border);
+  }
+  html.dark .card { background: var(--bg-card); }
+  html.dark .card-header { background: var(--bg-elevated); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   28. ANIMATION PERFORMANCE — Reduce on low-power mode
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   29. LANDSCAPE PHONE — Minor adjustments
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) and (orientation: landscape) {
+  .topbar { height: 52px !important; }
+  #mobileBottomNav { height: 56px !important; }
+  .page-content {
+    padding-top: 10px !important;
+    padding-bottom: calc(56px + 12px) !important;
+  }
+  .stat-value { font-size: 1.4rem !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   END OF EDUCORE MOBILE CSS
+   ══════════════════════════════════════════════════════════ */
+
+/* ============================================================
+   EDUCORE — Page-Specific Mobile Fixes
+   Appended section — covers every module page
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   GLOBAL INLINE GRID/FLEX OVERRIDES (all pages)
+   Catches all inline style grid-template-columns that would
+   overflow on mobile without needing to touch PHP files.
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* ── Any 2-col sidebar layout (1fr Xpx) → single col ── */
+  [style*="grid-template-columns:1fr 340px"],
+  [style*="grid-template-columns: 1fr 340px"],
+  [style*="grid-template-columns:1fr 320px"],
+  [style*="grid-template-columns: 1fr 320px"],
+  [style*="grid-template-columns:1fr 300px"],
+  [style*="grid-template-columns: 1fr 300px"],
+  [style*="grid-template-columns:1fr 280px"],
+  [style*="grid-template-columns: 1fr 280px"],
+  [style*="grid-template-columns:1fr 360px"],
+  [style*="grid-template-columns: 1fr 360px"],
+  [style*="grid-template-columns:1fr 380px"],
+  [style*="grid-template-columns: 1fr 380px"],
+  [style*="grid-template-columns:2fr 1fr"],
+  [style*="grid-template-columns: 2fr 1fr"],
+  [style*="grid-template-columns:1fr 2fr"],
+  [style*="grid-template-columns: 1fr 2fr"],
+  [style*="grid-template-columns:1fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr"],
+  [style*="grid-template-columns:380px 1fr"],
+  [style*="grid-template-columns: 380px 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* ── 3-col and more inline grids → 1 col ── */
+  [style*="grid-template-columns:1fr 1fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr 1fr"],
+  [style*="grid-template-columns:repeat(3,1fr)"],
+  [style*="grid-template-columns: repeat(3,1fr)"],
+  [style*="grid-template-columns:repeat(3, 1fr)"],
+  [style*="grid-template-columns:1fr 130px"],
+  [style*="grid-template-columns: 1fr 130px"],
+  [style*="grid-template-columns:2fr 1fr 1fr"],
+  [style*="grid-template-columns: 2fr 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* ── 4-col and 5-col stats grids → 2 col ── */
+  [style*="grid-template-columns:repeat(4,1fr)"],
+  [style*="grid-template-columns: repeat(4,1fr)"],
+  [style*="grid-template-columns:repeat(4, 1fr)"],
+  [style*="grid-template-columns:repeat(5,1fr)"],
+  [style*="grid-template-columns: repeat(5,1fr)"],
+  [style*="grid-template-columns:repeat(5, 1fr)"],
+  [style*="grid-template-columns:repeat(6,1fr)"],
+  [style*="grid-template-columns: repeat(6,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* ── Inline fixed-width inputs → full width ── */
+  input[style*="width:200px"],
+  input[style*="width:220px"],
+  input[style*="width:180px"],
+  input[style*="width:160px"],
+  input[style*="width:140px"],
+  input[style*="width:120px"],
+  select[style*="width:200px"],
+  select[style*="width:130px"],
+  select[style*="width:120px"],
+  select[style*="width:110px"],
+  select[style*="width:100px"] {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* ── Page header action button rows ── */
+  .page-header > div[style*="display:flex"],
+  .page-header > div[style*="display: flex"] {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  /* ── Prevent content overflow ── */
+  [style*="max-width:960px"],
+  [style*="max-width: 960px"],
+  [style*="max-width:860px"],
+  [style*="max-width: 860px"],
+  [style*="max-width:800px"],
+  [style*="max-width: 800px"] {
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* ── Filter/search bars ── */
+  [style*="display:flex"][style*="gap:8px"] form,
+  [style*="display: flex"][style*="gap: 8px"] form {
+    flex-wrap: wrap !important;
+    width: 100%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   DASHBOARD (dashboard.php)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .dash-welcome {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+  .dash-actions {
+    width: 100%;
+    flex-wrap: wrap !important;
+  }
+  .dash-actions .btn { flex: 1 1 calc(50% - 4px); justify-content: center; }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .qa-item { padding: 12px 14px !important; font-size: 0.8rem !important; }
+  .qa-icon { width: 28px !important; height: 28px !important; }
+
+  .dash-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .dash-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   STUDENTS — index, view, create, home, profile
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Students list page header */
+  [style*="display:flex; gap:10px; align-items:center"],
+  [style*="display:flex;gap:10px;align-items:center"] {
+    flex-wrap: wrap !important;
+    width: 100%;
+  }
+
+  /* Student view — stats 4-col → 2-col already handled above */
+  /* Student view — info + groups layout */
+  [style*="grid-template-columns:1fr 2fr"],
+  [style*="grid-template-columns: 1fr 2fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Student create — 2fr 1fr layout */
+  [style*="grid-template-columns:2fr 1fr"],
+  [style*="grid-template-columns: 2fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Student home — 4-col stat grid */
+  [style*="grid-template-columns:repeat(4,1fr)"],
+  [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Student home — exam/group list items */
+  [style*="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+
+  /* Student profile — sidebar layout */
+  [style*="grid-template-columns:1fr 300px"],
+  [style*="grid-template-columns: 1fr 300px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   GROUPS — index, view, create, enroll
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Group cards grid */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(320px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Group card inner 3-col stats */
+  .card [style*="grid-template-columns:1fr 1fr 1fr"],
+  .card [style*="grid-template-columns: 1fr 1fr 1fr"] {
+    grid-template-columns: repeat(3, 1fr) !important; /* keep 3 for small group stats */
+    gap: 6px !important;
+  }
+
+  /* Group view — 4-col stats */
+  .stats-grid[style*="grid-template-columns:repeat(4,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Group view — 2-col students+info layout */
+  [style*="grid-template-columns:1fr 1fr; gap:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Group create — schedule slot rows */
+  .schedule-slot,
+  [style*="grid-template-columns:1fr 1fr auto"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .schedule-slot > .btn,
+  [style*="grid-template-columns:1fr 1fr auto"] > .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  /* Group create — 2fr 1fr main layout */
+  /* (handled by global override above) */
+
+  /* Group enroll — 2-col layout */
+  [style*="grid-template-columns:1fr 1fr; gap:20px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Group card action buttons */
+  .group-card .act-btns,
+  .group-card [style*="display:flex; align-items:center; gap:8px"] {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ATTENDANCE — index, create, view, submit, reports
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Attendance index — stats */
+  .stats-grid[style*="repeat(4,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Attendance index — action buttons row */
+  [style*="display:flex; gap:10px"] {
+    flex-wrap: wrap !important;
+    width: 100%;
+  }
+
+  /* Attendance create — 2-col layout */
+  [style*="grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Timer wrapper */
+  #timerWrapper {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    font-size: 0.85rem !important;
+  }
+
+  /* Extend time select */
+  select[name="extra"] {
+    width: 100% !important;
+    max-width: 200px;
+  }
+
+  /* Attendance create — mark buttons */
+  [style*="display:flex; gap:8px; justify-content:center; flex-wrap:wrap"] {
+    gap: 6px !important;
+  }
+
+  /* Attendance create — stat mini-grid 1fr 1fr */
+  .stats-grid[style*="1fr 1fr"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Attendance view — 5-col stats */
+  .stats-grid[style*="repeat(5,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Attendance view — main 2-col layout */
+  [style*="grid-template-columns:1fr 320px"],
+  [style*="grid-template-columns: 1fr 320px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Attendance view — bulk form */
+  #bulkForm {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+  #bulkForm select,
+  #bulkForm .form-control {
+    flex: 1 1 calc(50% - 4px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  #bulkForm .btn { flex: 1 1 100%; justify-content: center; }
+
+  /* Attendance submit — 380px+1fr layout */
+  [style*="grid-template-columns:380px 1fr"],
+  [style*="grid-template-columns: 380px 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Attendance submit — 4-col stats */
+  [style*="grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Attendance reports — filter selects */
+  select[style*="width:200px"] { width: 100% !important; }
+
+  /* Progress bars */
+  [style*="height:8px; background:var(--bg-elevated)"],
+  [style*="height:4px; background:var(--bg-elevated)"] {
+    width: 100% !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   EXAMS — index, view, take, builder, grade, results,
+            analytics, question_bank, student, paper_studio
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Exams index — stats 4-col */
+  .stats-grid[style*="repeat(4,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Exams index — action buttons */
+  [style*="display:flex;gap:10px"] {
+    flex-wrap: wrap !important;
+  }
+
+  /* Exam view — stats 4-col */
+  /* (global override handles this) */
+
+  /* Exam view — main 2-col layout */
+  [style*="grid-template-columns:1fr 300px;gap:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Exam view — info row */
+  [style*="display:flex;align-items:center;gap:16px;flex-wrap:wrap"] {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* Exam take — centered container */
+  [style*="max-width:460px;margin:60px auto"] {
+    max-width: 100% !important;
+    margin: 20px auto !important;
+    padding: 0 !important;
+  }
+
+  [style*="max-width:860px;margin:0 auto;padding:0 24px"] {
+    max-width: 100% !important;
+    padding: 0 12px !important;
+  }
+
+  /* Exam take — fixed nav panel */
+  #navPanel {
+    width: 100% !important;
+    right: -100% !important;
+    border-radius: var(--mob-radius) var(--mob-radius) 0 0 !important;
+    top: auto !important;
+    bottom: -100% !important;
+    height: 70vh !important;
+    border-left: none !important;
+    border-top: 1px solid var(--border) !important;
+    transition: bottom 0.28s ease !important;
+  }
+  #navPanel.open {
+    right: 0 !important;
+    bottom: 0 !important;
+  }
+
+  /* Exam take — question card title */
+  [style*="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"] {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+
+  /* Exam builder — 2-col layout */
+  [style*="grid-template-columns:1fr 340px;gap:20px;align-items:start"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Exam builder — question grid 1fr 1fr */
+  [style*="grid-template-columns:1fr 1fr;gap:4px"] {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+
+  /* Exam builder — action buttons */
+  [style*="display:flex;gap:8px;flex-wrap:wrap"] {
+    gap: 6px !important;
+  }
+
+  /* Exam grade — question+score 2-col → single */
+  [style*="grid-template-columns:1fr 130px;gap:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Exam results — 5-col stats */
+  [style*="grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Exam results — main 2-col */
+  [style*="grid-template-columns:1fr 280px;gap:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Exam results — filter input */
+  input[style*="width:auto;min-width:120px"] {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Exam analytics — 6-col stats */
+  .stats-grid[style*="repeat(6,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Exam analytics — 2-col grids */
+  [style*="grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Exam student list — auto-fill card grid */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(300px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Question bank — 5-col stats */
+  [style*="grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Question bank — filter input */
+  input[style*="width:220px"] { width: 100% !important; }
+
+  /* Question bank — answer grid 1fr 1fr */
+  [style*="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Question bank — 3-col form row */
+  [style*="grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Paper studio — split layout */
+  .studio {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    border-radius: var(--mob-radius) !important;
+    overflow: visible !important;
+  }
+  .studio > :first-child {
+    border-right: none !important;
+    border-bottom: 1px solid var(--border);
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+  .studio > :last-child {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  /* Grade page — tab bar scroll */
+  [style*="display:flex;gap:0;margin-bottom:20px;border-bottom"],
+  [style*="display: flex;gap: 0;margin-bottom: 20px;border-bottom"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   PAYMENTS — index, record, view
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Payments index — 5-col stats */
+  .stats-grid[style*="repeat(5,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Payments record — 2fr 1fr layout */
+  /* (handled by global override) */
+
+  /* Payments record — 3-col inner form rows */
+  [style*="grid-template-columns:1fr 1fr 1fr;gap:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Payments record — summary 3-col */
+  [style*="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Payments view — sidebar layout */
+  [style*="grid-template-columns:1fr 340px;gap:20px;align-items:start"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Payments view — inner 2-col */
+  [style*="grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Payments view — summary table */
+  table[style*="width:100%;border-collapse:collapse"] {
+    font-size: 0.84rem !important;
+  }
+  table[style*="width:100%;border-collapse:collapse"] td,
+  table[style*="width:100%;border-collapse:collapse"] th {
+    padding: 10px 12px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   REPORTS — index, financial, students, attendance
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Reports index — filter row */
+  [style*="display:flex;gap:10px;align-items:center"] form {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+  [style*="display:flex;gap:10px;align-items:center"] form select {
+    flex: 1 1 calc(50% - 4px);
+    width: auto !important;
+  }
+
+  /* Reports index — 4-col stats */
+  .stats-grid[style*="repeat(4,1fr);margin-bottom:24px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Reports index — 2fr 1fr main layout */
+  [style*="grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Reports students — filter input */
+  input[style*="width:200px"] { width: 100% !important; }
+
+  /* Reports students — group cards auto-fill */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(200px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Reports financial — 5-col stats */
+  .stats-grid[style*="repeat(5,1fr);margin-bottom:24px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Year filter select */
+  select[style*="width:110px"] { width: 100% !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   VIDEOS — index, view, create, playlists, playlist_view
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Videos index — 3-col stats */
+  .stats-grid[style*="repeat(3,1fr);margin-bottom:24px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Videos index — card grid auto-fill */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Video card — thumbnail ratio */
+  [style*="aspect-ratio:16/9"] {
+    aspect-ratio: 16 / 9 !important;
+    width: 100% !important;
+  }
+
+  /* Videos view — max-width container */
+  [style*="max-width:960px;margin:0 auto"] {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  /* Videos view — player + info side-by-side */
+  [style*="grid-template-columns:1fr auto;gap:24px;align-items:start"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Videos view — action column min-width */
+  [style*="display:flex;flex-direction:column;gap:8px;min-width:140px"] {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  [style*="display:flex;flex-direction:column;gap:8px;min-width:140px"] .btn {
+    flex: 1 1 calc(50% - 3px);
+  }
+
+  /* Videos view — comments / tabs second container */
+  [style*="max-width:960px;margin:20px auto 0"] {
+    max-width: 100% !important;
+    margin: 12px auto 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Videos create — 2-col layout */
+  [style*="grid-template-columns:1fr 360px;gap:24px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Videos create — inner 2-col rows */
+  [style*="grid-template-columns:1fr 1fr;gap:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Playlists page — auto-fill */
+  [style*="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Playlist view — sidebar layout */
+  .playlist-layout {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Playlist sidebar video list items — allow wrapping title */
+  .playlist-layout [style*="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"] {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SETTINGS — index, staff, subscription, security
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Settings index — tab bar */
+  [style*="display:flex;gap:4px;margin-bottom:24px;border-bottom"],
+  [style*="display: flex;gap: 4px;margin-bottom: 24px;border-bottom"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    flex-wrap: nowrap !important;
+  }
+
+  /* Settings index — main 2-col layout */
+  [style*="grid-template-columns:1fr 320px;gap:20px;align-items:start"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Settings index — 3-col form rows */
+  [style*="grid-template-columns:1fr 1fr 1fr;gap:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Settings index — 2-col form rows */
+  [style*="grid-template-columns:1fr 1fr;gap:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Staff page — 2-col layout */
+  [style*="grid-template-columns:1fr 300px;gap:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Staff page — invite link copy button */
+  [style*="white-space:nowrap"] { white-space: normal !important; }
+
+  /* Subscription page — main 2-col */
+  [style*="grid-template-columns:1fr 340px;gap:20px;align-items:start"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Subscription page — plan features auto-fit */
+  [style*="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Security page — 2-col layout */
+  [style*="grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-bottom:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Security tab bar */
+  [style*="display:flex;gap:4px;margin-bottom:24px;border-bottom;overflow-x:auto"] {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ADMIN — centers.php (super admin)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Admin tabs */
+  .sa-tabs {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    flex-wrap: nowrap !important;
+    gap: 0 !important;
+  }
+  .sa-tab {
+    flex-shrink: 0;
+    font-size: 0.78rem !important;
+    padding: 10px 14px !important;
+  }
+
+  /* Center rows — replace 4-col grid */
+  .c-row {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    padding: 14px var(--mob-card-pad) !important;
+  }
+  .c-row > :not(:first-child) {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  /* Center action buttons */
+  .act-btns {
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .act-btns .btn { flex: 1 1 calc(50% - 3px); justify-content: center; }
+
+  /* Plan cards */
+  .plan-card { width: 100% !important; }
+
+  /* Alert bars */
+  .abar { flex-wrap: wrap !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   LOGIN / AUTH PAGES
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .auth-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100dvh;
+  }
+  .auth-panel { display: none !important; }
+  .auth-form-panel {
+    flex: 1;
+    padding: 40px var(--mob-spacing) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SMALL PHONE TWEAKS (≤ 480px)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+
+  /* 2-col grids → 1 col on very small phones */
+  .quick-actions,
+  [style*="grid-template-columns:repeat(2,1fr)"],
+  [style*="grid-template-columns: repeat(2,1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Exam builder side card stacks below */
+  .dash-actions .btn { flex: 1 1 100%; }
+
+  /* Settings plan features */
+  [style*="grid-template-columns:repeat(auto-fit,minmax(200px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Page title sizing */
+  .page-title { font-size: 1.3rem !important; }
+
+  /* Cards — compact mode */
+  .card-header { padding: 12px 14px !important; }
+  .card-body { padding: 14px !important; }
+
+  /* Buttons in action areas */
+  .page-header .btn { font-size: 0.82rem !important; padding: 10px 14px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   VERY SMALL PHONES (≤ 380px)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 380px) {
+  .stats-grid { grid-template-columns: 1fr !important; }
+  .stat-value { font-size: 1.5rem !important; }
+  .card-body { padding: 12px !important; }
+
+  /* Group card 3-col mini-stats → all 1 row */
+  .card [style*="grid-template-columns:1fr 1fr 1fr"] {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   OVERFLOW SAFETY NET
+   Last resort — prevent any element causing page overflow
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .main-content,
+  .page-content {
+    overflow-x: hidden !important;
+  }
+
+  /* Any remaining fixed-width containers */
+  [style*="width:700px"],
+  [style*="width:800px"],
+  [style*="width:900px"],
+  [style*="width:600px"],
+  [style*="width:500px"],
+  [style*="width:400px"] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Ensure images never overflow */
+  img, video, iframe, canvas, svg {
+    max-width: 100% !important;
+  }
+
+  /* Tables that aren't data-table class */
+  table:not(.data-table) {
+    display: block !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+  }
+}
+
+
+/* ============================================================
+   EDUCORE — Targeted Bug Fixes (v3)
+   1. Student personal info hidden bug
+   2. Assign Teachers layout
+   3. Exam view actions overflow
+   4. Exam view modern pill-button action bar
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   FIX 1 — STUDENT VIEW: Personal info fields not visible
+   Root cause: the 1fr 2fr grid collapses but the inner
+   flex rows still try to space-between with max-width:60%
+   which causes the value to be clipped or invisible.
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* The info field rows — make them column instead of row */
+  .card-body [style*="display:flex; justify-content:space-between; padding:8px 0; border-bottom"],
+  .card-body [style*="display:flex;justify-content:space-between;padding:8px 0;border-bottom"] {
+    flex-direction: column !important;
+    gap: 3px !important;
+    padding: 10px 0 !important;
+    align-items: flex-start !important;
+  }
+
+  /* Label — smaller muted text */
+  .card-body [style*="display:flex; justify-content:space-between; padding:8px 0"] > span:first-child,
+  .card-body [style*="display:flex;justify-content:space-between;padding:8px 0"] > span:first-child {
+    font-size: 0.7rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--text-muted) !important;
+  }
+
+  /* Value — full width, no clipping */
+  .card-body [style*="display:flex; justify-content:space-between; padding:8px 0"] > span:last-child,
+  .card-body [style*="display:flex;justify-content:space-between;padding:8px 0"] > span:last-child {
+    max-width: 100% !important;
+    text-align: left !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* Also fix the exam settings sidebar info rows (same pattern) */
+  .card-body [style*="display:flex;justify-content:space-between;padding:7px 0;border-bottom"] {
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 9px 0 !important;
+    align-items: flex-start !important;
+  }
+  .card-body [style*="display:flex;justify-content:space-between;padding:7px 0;border-bottom"] > span:first-child {
+    font-size: 0.68rem !important;
+    color: var(--text-muted) !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .card-body [style*="display:flex;justify-content:space-between;padding:7px 0;border-bottom"] > span:last-child {
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   FIX 2 — ASSIGN TEACHERS: Layout + button sizing
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Main grid → stacked */
+  .assign-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Teacher sidebar — sticky off, horizontal scroll card list */
+  .teacher-sidebar {
+    position: static !important;
+  }
+
+  /* Teacher cards — horizontal scrollable strip */
+  .teacher-sidebar > div:first-child {
+    /* section label */
+    margin-bottom: 8px !important;
+  }
+
+  /* Make teacher cards horizontal scroller */
+  .teacher-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Wrap the teacher card list in a scroll container via JS below */
+  /* CSS approach: teacher cards in a horizontal scroll row */
+  .teacher-card {
+    padding: 10px 14px !important;
+    margin-bottom: 0 !important;
+    flex-shrink: 0;
+    min-width: 160px;
+    font-size: 0.84rem !important;
+    border-radius: var(--mob-radius-sm) !important;
+  }
+
+  /* Teacher cards container — make it horizontal */
+  .teacher-sidebar > .teacher-card,
+  .teacher-sidebar > [id^="tc_"] {
+    display: inline-flex !important;
+  }
+
+  /* Student row — more compact on mobile */
+  .student-row {
+    grid-template-columns: 28px 1fr !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    align-items: start !important;
+  }
+
+  /* Hide assigned-teachers column (3rd child) on mobile — show inline below name */
+  .student-row > *:nth-child(3) {
+    display: none !important;
+  }
+
+  /* Quick assign form (4th child) → hidden on mobile, replaced by tap flow */
+  .student-row > *:nth-child(4) {
+    display: none !important;
+  }
+
+  /* Student name area — show assigned teachers below name */
+  .student-row > div:nth-child(2) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+
+  /* Bulk assign card */
+  .teacher-sidebar .card {
+    margin-top: 12px !important;
+  }
+  .teacher-sidebar .card .form-control {
+    font-size: 0.88rem !important;
+    min-height: 44px !important;
+  }
+  .teacher-sidebar .card .btn {
+    width: 100% !important;
+    min-height: 46px !important;
+    font-size: 0.88rem !important;
+    justify-content: center !important;
+  }
+
+  /* Filter bar in assign teachers */
+  .card [style*="display:flex;gap:10px;flex-wrap:wrap;align-items:center"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .card [style*="display:flex;gap:10px;flex-wrap:wrap;align-items:center"] input,
+  .card [style*="display:flex;gap:10px;flex-wrap:wrap;align-items:center"] select {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+  .card [style*="display:flex;gap:10px;flex-wrap:wrap;align-items:center"] label {
+    font-size: 0.88rem !important;
+  }
+  .card [style*="display:flex;gap:10px;flex-wrap:wrap;align-items:center"] .btn {
+    min-height: 44px !important;
+  }
+
+  /* Table header row */
+  .card > [style*="display:grid;grid-template-columns:32px 1fr 160px 120px"] {
+    grid-template-columns: 28px 1fr !important;
+    gap: 10px !important;
+    padding: 8px 14px !important;
+  }
+  /* Hide last 2 header cells */
+  .card > [style*="display:grid;grid-template-columns:32px 1fr 160px 120px"] > div:nth-child(3),
+  .card > [style*="display:grid;grid-template-columns:32px 1fr 160px 120px"] > div:nth-child(4) {
+    display: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   FIX 3 & 4 — EXAM VIEW: Action buttons + Modern layout
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Page header action area — scrollable horizontal chip bar */
+  .page-header > div[style*="display:flex;gap:8px;flex-wrap:wrap;align-items:center"],
+  .page-header > div[style*="display:flex; gap:8px; flex-wrap:wrap"] {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding-bottom: 4px;
+    /* Fade right edge */
+    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+    mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  }
+  .page-header > div[style*="display:flex;gap:8px;flex-wrap:wrap;align-items:center"]::-webkit-scrollbar,
+  .page-header > div[style*="display:flex; gap:8px; flex-wrap:wrap"]::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Action buttons — pill-shaped chips */
+  .page-header > div[style*="display:flex;gap:8px;flex-wrap:wrap;align-items:center"] .btn,
+  .page-header > div[style*="display:flex; gap:8px; flex-wrap:wrap"] .btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    padding: 8px 16px !important;
+    font-size: 0.78rem !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+
+  /* Forms inside action bar — inline */
+  .page-header > div[style*="display:flex;gap:8px;flex-wrap:wrap;align-items:center"] form,
+  .page-header > div[style*="display:flex; gap:8px; flex-wrap:wrap"] form {
+    display: inline-flex !important;
+    flex-shrink: 0 !important;
+  }
+  .page-header > div[style*="display:flex;gap:8px;flex-wrap:wrap;align-items:center"] form .btn,
+  .page-header > div[style*="display:flex; gap:8px; flex-wrap:wrap"] form .btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    padding: 8px 16px !important;
+    font-size: 0.78rem !important;
+    min-height: 36px !important;
+    height: 36px !important;
+  }
+
+  /* Also fix the general page-header with gap:10px action buttons */
+  .page-header > div[style*="display:flex; gap:10px"] .btn,
+  .page-header > div[style*="display:flex;gap:10px"] .btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    font-size: 0.78rem !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 8px 16px !important;
+  }
+
+  /* Page header wrapping container for action buttons */
+  .page-header > div:last-child {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding-bottom: 2px;
+    -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+    mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  }
+  .page-header > div:last-child::-webkit-scrollbar { display: none !important; }
+  .page-header > div:last-child .btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    font-size: 0.78rem !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 7px 14px !important;
+  }
+  .page-header > div:last-child form {
+    display: inline-flex !important;
+    flex-shrink: 0 !important;
+  }
+  .page-header > div:last-child form .btn {
+    flex-shrink: 0 !important;
+  }
+
+  /* Exam view — live controls card */
+  .card-body[style*="display:flex;align-items:center;gap:16px;flex-wrap:wrap"],
+  .card-body[style*="display:flex; align-items:center; gap:16px; flex-wrap:wrap"] {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 14px !important;
+  }
+
+  .card-body[style*="display:flex;align-items:center;gap:16px;flex-wrap:wrap"] > div,
+  .card-body[style*="display:flex; align-items:center; gap:16px; flex-wrap:wrap"] > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  .card-body[style*="display:flex;align-items:center;gap:16px;flex-wrap:wrap"] > div .btn,
+  .card-body[style*="display:flex; align-items:center; gap:16px; flex-wrap:wrap"] > div .btn {
+    flex: 1 !important;
+    justify-content: center !important;
+    border-radius: var(--mob-radius-xs) !important;
+  }
+
+  /* Question list items — allow text to wrap */
+  [style*="display:flex;gap:12px;align-items:flex-start;padding:12px 20px;border-bottom"] > span[style*="white-space:nowrap"],
+  [style*="display:flex;gap:12px;align-items:flex-start;padding:12px 20px"] span[style*="white-space:nowrap"] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+
+  /* Quick controls sidebar buttons */
+  .card-body[style*="display:flex;flex-direction:column;gap:8px"] .btn {
+    min-height: 44px !important;
+    font-size: 0.84rem !important;
+    text-align: left !important;
+    border-radius: var(--mob-radius-xs) !important;
+  }
+
+  /* Visibility info bar */
+  [style*="margin-bottom:18px;padding:10px 16px;background:var(--bg-elevated)"][style*="display:flex;gap:16px;align-items:center"] {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    font-size: 0.82rem !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   BONUS — Exam index: action buttons per row (not hidden)
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Exam index action cell */
+  [style*="display:flex;gap:5px;justify-content:flex-end;align-items:center"],
+  [style*="display:flex; gap:5px; justify-content:flex-end; align-items:center"] {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+  }
+
+  /* Student index action cell */
+  [style*="display:flex; gap:6px; justify-content:flex-end"],
+  [style*="display:flex;gap:6px;justify-content:flex-end"] {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+  }
+
+  /* Payment index action cell */
+  [style*="display:flex;gap:6px;justify-content:flex-end"],
+  [style*="display:flex; gap:6px; justify-content:flex-end"] {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+  }
+
+  /* Make small action buttons bigger on mobile */
+  .data-table .btn-sm,
+  .mobile-list .btn-sm,
+  .mobile-cards .btn-sm {
+    min-height: 34px !important;
+    padding: 5px 12px !important;
+    font-size: 0.75rem !important;
+    border-radius: 999px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   GLOBAL — Exam/payment/student table rows with mobile-cards
+   Show actions + make them visible
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Force mc-actions to always show */
+  .data-table.mobile-cards td.mc-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    justify-content: flex-start !important;
+  }
+
+  .data-table.mobile-cards td.mc-actions .btn {
+    flex-shrink: 0;
+    border-radius: 999px !important;
+    min-height: 32px !important;
+    padding: 4px 12px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* Any action buttons in table rows */
+  .data-table td [style*="display:flex"][style*="gap"] {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  .data-table td a.btn,
+  .data-table td button.btn {
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 0.74rem !important;
+  }
+}
+
+
+/* ============================================================
+   EDUCORE — v4 Mobile Fixes
+   1. Header redesign for mobile
+   2. Notification panel — backdrop + z-index fix
+   3. Profile menu — more actions visible
+   4. Exam table actions — mobile cards
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   HEADER REDESIGN — Compact, app-like topbar on mobile
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Topbar: fixed at top, clean white/dark bg */
+  .topbar {
+    display: grid !important;
+    grid-template-columns: 44px 1fr auto !important;
+    align-items: center !important;
+    gap: 10px !important;
+    height: 56px !important;
+    padding: 0 14px !important;
+    border-bottom: 1px solid var(--border) !important;
+    background: var(--bg-surface) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 200 !important;
+    box-shadow: 0 1px 0 var(--border) !important;
+  }
+
+  /* Left: hamburger only */
+  .topbar-left {
+    display: contents !important;
+  }
+  .topbar-menu-btn {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0;
+  }
+
+  /* Centre: page title from breadcrumb current, centred */
+  .topbar-left .breadcrumb,
+  .topbar-left .topbar-title {
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    font-family: var(--mob-font-display) !important;
+    color: var(--text-primary) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  /* Hide all breadcrumb except last item (current page name) */
+  .breadcrumb a,
+  .breadcrumb .sep { display: none !important; }
+  .breadcrumb .current {
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+  }
+
+  /* Hide search bar on mobile — use ⌘K chip instead */
+  .topbar-search-wrap { display: none !important; }
+
+  /* Right: actions row — compact icon buttons */
+  .topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  /* Icon buttons: 38px circles */
+  .topbar-btn,
+  .dark-toggle {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 50% !important;
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    transition: background 0.15s, transform 0.1s !important;
+  }
+  .topbar-btn:active,
+  .dark-toggle:active { transform: scale(0.88) !important; }
+
+  /* Hide settings/shield icon buttons — available in profile menu */
+  .topbar-actions > a.topbar-btn { display: none !important; }
+
+  /* User avatar chip — just the avatar circle */
+  .topbar-user-chip {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 2px solid var(--border) !important;
+    background: transparent !important;
+    overflow: hidden !important;
+    cursor: pointer;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .topbar-user-name,
+  .topbar-user-chip > svg { display: none !important; }
+  .topbar-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #fff !important;
+  }
+
+  /* Plan badge — hide on mobile topbar */
+  .topbar .plan-badge { display: none !important; }
+
+  /* Notification badge */
+  .topbar-notif-badge {
+    min-width: 16px !important;
+    height: 16px !important;
+    font-size: 0.55rem !important;
+    top: -2px !important;
+    right: -2px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   NOTIFICATION PANEL — Fix mobile positioning + backdrop
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .notif-panel {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(var(--mob-nav-h, 72px) + 12px) !important;
+    width: auto !important;
+    max-height: 72vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.22), 0 2px 10px rgba(0,0,0,0.1) !important;
+    z-index: 600 !important;
+    animation: mobileSheetUp 0.22s cubic-bezier(0.34,1.56,0.64,1) both !important;
+  }
+
+  .notif-panel-head {
+    padding: 16px 18px 12px !important;
+    border-radius: 18px 18px 0 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    background: var(--bg-surface) !important;
+    z-index: 1 !important;
+  }
+  .notif-panel-foot {
+    padding: 12px 18px !important;
+    border-radius: 0 0 18px 18px !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    background: var(--bg-surface) !important;
+  }
+  .notif-item { padding: 13px 18px !important; }
+  .notif-item-body { white-space: normal !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   USER MENU — Full-width bottom sheet on mobile
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .topbar-user-menu {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(var(--mob-nav-h, 72px) + 12px) !important;
+    width: auto !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.22) !important;
+    z-index: 600 !important;
+    animation: mobileSheetUp 0.22s cubic-bezier(0.34,1.56,0.64,1) both !important;
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+  }
+
+  /* Larger tum-items for touch */
+  .tum-item {
+    padding: 14px 18px !important;
+    font-size: 0.92rem !important;
+    min-height: 50px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+  .tum-header {
+    padding: 18px !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+  .tum-avatar {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+    font-size: 1rem !important;
+  }
+  .tum-name { font-size: 0.95rem !important; font-weight: 700 !important; }
+  .tum-role { font-size: 0.75rem !important; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   EXAM TABLE — Ensure mobile-cards actions always visible
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* mc-primary fills full row */
+  .data-table.mobile-cards td.mc-primary {
+    flex: 1 1 100% !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+  }
+
+  /* Status badge inline */
+  .data-table.mobile-cards td[data-label="Status"] {
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* Actions row — always visible, full width */
+  .data-table.mobile-cards td.mc-actions {
+    flex: 1 1 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+    padding-top: 12px !important;
+    margin-top: 4px !important;
+    border-top: 1px solid var(--border) !important;
+  }
+
+  .data-table.mobile-cards td.mc-actions .btn {
+    border-radius: 999px !important;
+    min-height: 34px !important;
+    padding: 5px 14px !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  .data-table.mobile-cards td.mc-actions form {
+    display: inline-flex !important;
+  }
+}
+
