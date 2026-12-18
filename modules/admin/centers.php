@@ -418,8 +418,12 @@ if ($view === 'registrations' || $stats['pending'] > 0) {
                s.status AS sub_status, s.trial_ends_at
         FROM centers c
         LEFT JOIN users u ON u.center_id = c.id AND u.role = 'owner'
-        LEFT JOIN subscriptions s ON s.center_id = c.id
-            AND s.id = (SELECT MAX(id) FROM subscriptions WHERE center_id = c.id)
+        LEFT JOIN (
+            SELECT center_id, MAX(id) AS max_id
+            FROM subscriptions
+            GROUP BY center_id
+        ) latest_s ON latest_s.center_id = c.id
+        LEFT JOIN subscriptions s ON s.id = latest_s.max_id
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE c.status = 'pending'
         ORDER BY c.created_at DESC");
@@ -453,7 +457,12 @@ if ($view === 'registrations' || $stats['pending'] > 0) {
                s.status AS sub_status, s.trial_ends_at
         FROM centers c
         LEFT JOIN users u ON u.center_id = c.id AND u.role = 'owner'
-        LEFT JOIN subscriptions s ON s.center_id = c.id AND s.id = (SELECT MAX(id) FROM subscriptions WHERE center_id = c.id)
+        LEFT JOIN (
+            SELECT center_id, MAX(id) AS max_id
+            FROM subscriptions
+            GROUP BY center_id
+        ) latest_s ON latest_s.center_id = c.id
+        LEFT JOIN subscriptions s ON s.id = latest_s.max_id
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE c.status = 'pending'
         ORDER BY c.created_at DESC");
@@ -495,7 +504,12 @@ $centersQuery = "SELECT c.id, c.name, c.email, c.phone, c.status, c.created_at,
     (SELECT COUNT(*) FROM users WHERE center_id=c.id AND role='teacher') AS teacher_count,
     (SELECT COUNT(*) FROM groups WHERE center_id=c.id) AS group_count
   FROM centers c
-  LEFT JOIN subscriptions s ON s.center_id=c.id AND s.id=(SELECT MAX(id) FROM subscriptions WHERE center_id=c.id)
+  LEFT JOIN (
+    SELECT center_id, MAX(id) AS max_id
+    FROM subscriptions
+    GROUP BY center_id
+  ) latest_s ON latest_s.center_id=c.id
+  LEFT JOIN subscriptions s ON s.id=latest_s.max_id
   LEFT JOIN plans p ON p.id=s.plan_id
   LEFT JOIN users u ON u.center_id=c.id AND u.role='owner'
   $where
@@ -511,7 +525,12 @@ if ($view === 'center_detail' && isset($_GET['id'])) {
     $cdStmt = $pdo->prepare("SELECT c.*, u.name AS owner_name, u.email AS owner_email, u.id AS owner_id,
         p.name AS plan_name, p.price AS plan_price, s.status AS sub_status, s.expires_at, s.starts_at
         FROM centers c
-        LEFT JOIN subscriptions s ON s.center_id=c.id AND s.id=(SELECT MAX(id) FROM subscriptions WHERE center_id=c.id)
+        LEFT JOIN (
+    SELECT center_id, MAX(id) AS max_id
+    FROM subscriptions
+    GROUP BY center_id
+  ) latest_s ON latest_s.center_id=c.id
+  LEFT JOIN subscriptions s ON s.id=latest_s.max_id
         LEFT JOIN plans p ON p.id=s.plan_id
         LEFT JOIN users u ON u.center_id=c.id AND u.role='owner'
         WHERE c.id=?");
